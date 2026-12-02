@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "주의열매 여백성경",
+  "short_name": "여백성경",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#f7f7f1",
+  "background_color": "#f7f7f1",
+  "icons": [
+    {
+      "src": "juuiyeolmae-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "juuiyeolmae-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
