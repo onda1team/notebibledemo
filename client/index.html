@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="juuiyeolmae-192.png">
 <link rel="apple-touch-icon" href="juuiyeolmae-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=reader-logo-blend-20261202">
+<link rel="stylesheet" href="style.css?v=reader-footer-review-20261202">
 <script defer src="scripture.js"></script>
 <script defer src="krv-full.js"></script>
 <script defer src="bible.js"></script>
@@ -69,9 +69,6 @@
     <label class="record-title-field" for="recordTitle"><span>기록 제목</span><input id="recordTitle" type="text" maxlength="80" placeholder="선택 · 비워두면 성경 장 제목" disabled></label>
   </div>
 </header>
-<details class="account-corner" id="accountCorner"><summary>계정</summary>
-<div class="auth-bar" id="authBar" aria-label="계정과 로그인"><span id="authAccount">로그인 상태 확인 중</span><button type="button" class="google-login" id="googleLogin" hidden><span aria-hidden="true">G</span> Google 로그인</button><button type="button" id="googleLogout" hidden>로그아웃</button><button type="button" id="importLegacyAccount" hidden>기존 ChatGPT 기록 가져오기</button><button type="button" id="authRetry" hidden>로그인 상태 다시 확인</button><button type="button" id="authBackup" hidden>기기 백업 내려받기</button><p id="authNotice" role="status" aria-live="polite" hidden></p></div>
-</details>
 <section id="recordLauncher" aria-labelledby="launcherTitle">
   <img class="launcher-brand" src="juuiyeolmae-logo.png" alt="주의열매" width="1244" height="358">
   <button id="closeLauncher" type="button" aria-label="이전 기록으로 돌아가기" title="이전 기록으로 돌아가기" disabled hidden>×</button>
@@ -212,6 +209,9 @@
       <button type="button" data-marker="yellow" style="--ink:#f4df8d" aria-label="노랑 형광펜" title="노랑" aria-pressed="true"></button><button type="button" data-marker="pink" style="--ink:#f5b5cf" aria-label="분홍 형광펜" title="분홍" aria-pressed="false"></button><button type="button" data-marker="green" style="--ink:#c9e79e" aria-label="연두 형광펜" title="연두" aria-pressed="false"></button>
     </div>
   </div>
+  <details class="account-corner" id="accountCorner"><summary>계정</summary>
+<div class="auth-bar" id="authBar" aria-label="계정과 로그인"><span id="authAccount">로그인 상태 확인 중</span><button type="button" class="google-login" id="googleLogin" hidden><span aria-hidden="true">G</span> Google 로그인</button><button type="button" id="googleLogout" hidden>로그아웃</button><button type="button" id="importLegacyAccount" hidden>기존 ChatGPT 기록 가져오기</button><button type="button" id="authRetry" hidden>로그인 상태 다시 확인</button><button type="button" id="authBackup" hidden>기기 백업 내려받기</button><p id="authNotice" role="status" aria-live="polite" hidden></p></div>
+</details>
 </footer>
 </body>
 </html>

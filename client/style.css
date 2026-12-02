@@ -524,3 +524,28 @@ body:not([data-launch=true]) .top{align-items:start}
 .top .brand-line .brand{display:inline-flex;flex-direction:row;align-items:center;gap:5px;flex-shrink:0}
 .top .brand-line .brand-name{font-size:11px;line-height:1.1;padding:0;border:0}
 .top .brand-line .brand-logo{flex:none}
+
+/* Nested writing tools share one column; outer grid placement belongs to the wrapper. */
+.top .writing-toolbar{grid-template-columns:minmax(0,1fr)}
+.top .writing-toolbar>.reader-tools,.top .writing-toolbar>.record-title-field{grid-area:auto;grid-column:1;min-width:0}
+.top .writing-toolbar .note-actions{justify-content:flex-start;column-gap:5px}
+.top .writing-toolbar .note-utilities{flex-wrap:nowrap}
+.top .brand-line .brand-name{font-family:"AppleMyungjo","NanumMyeongjo","Noto Serif KR",serif;font-weight:600;font-size:18px;line-height:1;letter-spacing:-.055em;color:#214737}
+@media(max-width:430px){.top .brand-line .brand-name{font-size:16px}}
+body:not([data-launch=true]) .top .brand-line .brand-name{font-size:18px}
+@media(max-width:430px){body:not([data-launch=true]) .top .brand-line .brand-name{font-size:16px}}
+
+/* Account is part of the footer rather than a floating screen control. */
+footer.dock-wrap,body[data-launch=true] footer.dock-wrap{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:5px;padding-inline:max(8px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-right))}
+footer.dock-wrap>.dock{grid-column:2;min-width:0}
+footer.dock-wrap>.account-corner{position:relative;inset:auto;grid-column:3;justify-self:end}
+body[data-launch=true] footer.dock-wrap>.dock{display:none}
+@media(max-width:480px){
+ footer.dock-wrap,body[data-launch=true] footer.dock-wrap{grid-template-columns:minmax(0,1fr) auto}
+ footer.dock-wrap>.dock{grid-column:1;max-width:100%;margin-inline:auto;gap:3px;padding-inline:4px}
+ footer.dock-wrap>.account-corner{grid-column:2}
+ footer.dock-wrap>.account-corner>summary{min-width:36px;padding-inline:4px}
+ footer.dock-wrap .dock button{min-width:30px}
+ footer.dock-wrap .dock .undo-group button{min-width:20px}
+ footer.dock-wrap .dock .colors button{min-width:15px}
+}
