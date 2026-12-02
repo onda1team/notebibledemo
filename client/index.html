@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="juuiyeolmae-192.png">
 <link rel="apple-touch-icon" href="juuiyeolmae-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=reader-entry-20261202">
+<link rel="stylesheet" href="style.css?v=reader-corner-20261202">
 <script defer src="scripture.js"></script>
 <script defer src="krv-full.js"></script>
 <script defer src="bible.js"></script>
@@ -37,14 +37,14 @@
 </head>
 <body data-launch="true" data-tool="pen" data-mobile="scripture">
 <header class="top">
-  <div class="auth-bar" id="authBar" aria-label="계정과 로그인"><span id="authAccount">로그인 상태 확인 중</span><button type="button" class="google-login" id="googleLogin" hidden><span aria-hidden="true">G</span> Google 로그인</button><button type="button" id="googleLogout" hidden>로그아웃</button><button type="button" id="importLegacyAccount" hidden>기존 ChatGPT 기록 가져오기</button><button type="button" id="authRetry" hidden>로그인 상태 다시 확인</button><button type="button" id="authBackup" hidden>기기 백업 내려받기</button><p id="authNotice" role="status" aria-live="polite" hidden></p></div>
-  <div class="scripture-toolbar">
+    <div class="scripture-toolbar">
     <div class="scripture-toolbar-main">
       <button class="brand" type="button" id="refreshSite" aria-label="주의열매 여백성경 저장하고 새로고침" title="저장하고 새로고침">
         <img class="brand-logo" src="juuiyeolmae-logo.png" alt="주의열매" width="1244" height="358" decoding="async">
         <span class="brand-name">여백성경</span>
       </button>
-      <div class="header-right"><label class="passage"><span class="visually-hidden">성경 책 선택</span><select id="bookSelect" aria-label="성경 책 선택"></select></label><label class="passage chapter-passage"><span class="visually-hidden">성경 장 선택</span><select id="chapterSelect" aria-label="성경 장 선택"></select></label><button type="button" class="records-button" id="openPassageRange" aria-haspopup="dialog">절 범위</button><button class="records-button" type="button" id="openLauncher">새 말씀</button><button type="button" id="fontSize" aria-label="본문 글자 크기 바꾸기" title="본문 글자 크기">가A</button></div>
+      <button class="records-button project-open" type="button" id="openLauncher">프로젝트 열기</button>
+      <div class="header-right"><label class="passage"><span class="visually-hidden">성경 책 선택</span><select id="bookSelect" aria-label="성경 책 선택"></select></label><label class="passage chapter-passage"><span class="visually-hidden">성경 장 선택</span><select id="chapterSelect" aria-label="성경 장 선택"></select></label><button type="button" class="records-button" id="openPassageRange" aria-haspopup="dialog">절 범위</button><button type="button" id="fontSize" aria-label="본문 글자 크기 바꾸기" title="본문 글자 크기">가A</button></div>
     </div>
     <div class="mode-bar">
       <div class="mobile-pages" aria-label="페이지 보기"><button type="button" data-page="scripture" aria-pressed="true">말씀</button><button type="button" data-page="note" aria-pressed="false">나의 여백</button></div>
@@ -64,9 +64,13 @@
     </div>
   </div>
 </header>
+<details class="account-corner" id="accountCorner"><summary>계정</summary>
+<div class="auth-bar" id="authBar" aria-label="계정과 로그인"><span id="authAccount">로그인 상태 확인 중</span><button type="button" class="google-login" id="googleLogin" hidden><span aria-hidden="true">G</span> Google 로그인</button><button type="button" id="googleLogout" hidden>로그아웃</button><button type="button" id="importLegacyAccount" hidden>기존 ChatGPT 기록 가져오기</button><button type="button" id="authRetry" hidden>로그인 상태 다시 확인</button><button type="button" id="authBackup" hidden>기기 백업 내려받기</button><p id="authNotice" role="status" aria-live="polite" hidden></p></div>
+</details>
 <section id="recordLauncher" aria-labelledby="launcherTitle">
   <img class="launcher-brand" src="juuiyeolmae-logo.png" alt="주의열매" width="1244" height="358">
-  <h1 id="launcherTitle">오늘의 말씀 열기</h1>
+  <button id="closeLauncher" type="button" aria-label="이전 기록으로 돌아가기" title="이전 기록으로 돌아가기" disabled hidden>×</button>
+  <h1 id="launcherTitle">프로젝트 열기</h1>
   <p>책, 장, 시작 절과 끝 절을 선택하세요.</p>
   <div id="rangeLaunchSlot">
   <form id="passageRangeForm">

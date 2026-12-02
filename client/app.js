@@ -95,7 +95,7 @@ const sync=window.YeoSync.create({storage:localStorage,request:window.fetch.bind
   if(id===passage?.id){applyingRemote=true;try{load(passage,true);}finally{applyingRemote=false;}}
   if($('recordsPicker')?.open){recordsNeedRefresh=true;afterInteraction();}
 },onLock:()=>{syncReady=false;bulletinReceipt++;recordsNeedRefresh=false;activeSyncPointers.clear();setSyncLocked(true);for(const id of ['recordsPicker','syncPicker','quotePicker','bulletinPicker'])$(id)?.close();for(const id of ['recordsList','syncConflicts'])$(id)?.replaceChildren();if($('importResult'))$('importResult').textContent='';typingBefore=null;topicBefore=null;recordTitleBefore=null;bulletinBefore=null;verseRange=null;renderVerseRange();cancel();currentTrashed=false;state=empty();undo=[];redo=[];restoreUI();buttons();syncTrashView();}});
-function setSyncLocked(locked){if(locked)$('passageRangePicker')?.close();for(const el of [scroll,$('readerTools'),document.querySelector('.dock-wrap'),select,chapterSelect,$('openRecords'),$('openPassageRange'),$('fullChapter'),recordTitleInput])if(el){if('disabled' in el)el.disabled=locked;else el.inert=locked;}document.body.dataset.syncLocked=String(locked);if($('reconnectSync'))$('reconnectSync').hidden=!locked;for(const id of ['rangeSubmit','rangeWhole','launchRecords','openLauncher'])$(id).disabled=locked;$('launchReconnect').hidden=!locked;$('launcherStatus').textContent=locked?'로그인하거나 계정 연결을 확인해 주세요.':'';syncTrashView();}
+function setSyncLocked(locked){if(locked)$('passageRangePicker')?.close();for(const el of [scroll,$('readerTools'),document.querySelector('.dock-wrap'),select,chapterSelect,$('openRecords'),$('openPassageRange'),$('fullChapter'),recordTitleInput])if(el){if('disabled' in el)el.disabled=locked;else el.inert=locked;}document.body.dataset.syncLocked=String(locked);if($('reconnectSync'))$('reconnectSync').hidden=!locked;for(const id of ['rangeSubmit','rangeWhole','launchRecords','openLauncher','closeLauncher'])$(id).disabled=locked;$('launchReconnect').hidden=!locked;$('launcherStatus').textContent=locked?'로그인하거나 계정 연결을 확인해 주세요.':'';syncTrashView();}
 function syncTrashView(){
   $('trashedChapter').hidden=!currentTrashed;
   const locked=document.body.dataset.syncLocked==='true';
@@ -892,6 +892,17 @@ chapterSelect.addEventListener('change',()=>navigateChapter(bible.chapter(select
 const rangePicker=$('passageRangePicker'),rangeBook=$('rangeBook'),rangeChapter=$('rangeChapter'),rangeStart=$('rangeStart'),rangeEnd=$('rangeEnd');
 populateBooks(rangeBook);
 const rangeForm=$('passageRangeForm');
+let resumeOffsets=null;
+$('closeLauncher').hidden=!savedChapter();
+$('closeLauncher').addEventListener('click',()=>{
+  if(!syncReady||document.body.dataset.launch!=='true')return;
+  enterReader();
+  const offsets=resumeOffsets;resumeOffsets=null;
+  requestAnimationFrame(()=>{
+    if(offsets)[scroll,scriptureReference,writingPaper].forEach((el,i)=>{el.scrollTop=offsets[i];});
+    scroll.focus({preventScroll:true});
+  });
+});
 function enterReader(){
   if(document.body.dataset.launch!=='true')return;
   document.body.dataset.launch='false';
@@ -924,6 +935,8 @@ $('openPassageRange').addEventListener('click',()=>{
 $('openLauncher').addEventListener('click',()=>{
   if(!syncReady)return;
   cancel();finishTyping();persist();
+  resumeOffsets=[scroll.scrollTop,scriptureReference.scrollTop,writingPaper.scrollTop];
+  $('closeLauncher').hidden=false;
   $('rangeLaunchSlot').append(rangeForm);
   setRangeFromCurrent();document.body.dataset.launch='true';rangeBook.focus();
 });
@@ -942,7 +955,7 @@ function openChosenRange(e,full=false){
   const p=bible.chapter(rangeBook.value,rangeChapter.value);
   const selected=full?null:window.YeoBible.range(p,rangeStart.value,rangeEnd.value);
   if(!p||(!full&&!selected)||!syncReady)return;
-  rangePicker.close();enterReader();navigateChapter(p,selected);revealScriptureOnMobile();scroll.focus({preventScroll:true});requestAnimationFrame(fitVerseRange);
+  rangePicker.close();resumeOffsets=null;enterReader();navigateChapter(p,selected);revealScriptureOnMobile();scroll.focus({preventScroll:true});requestAnimationFrame(fitVerseRange);
 }
 $('passageRangeForm').addEventListener('submit',e=>openChosenRange(e));
 $('rangeWhole').addEventListener('click',e=>openChosenRange(e,true));
@@ -1245,7 +1258,7 @@ function exportRecord(item){
 function openRecordBulletin(item){
   const chapter=bible.byId(item.id),account=sync.account();
   if(!chapter||!syncReady||!account)return;
-  recordsPicker.close();enterReader();navigateChapter(chapter);
+  recordsPicker.close();resumeOffsets=null;enterReader();navigateChapter(chapter);
   focusCurrentBulletin();
 }
 function focusCurrentBulletin(){
