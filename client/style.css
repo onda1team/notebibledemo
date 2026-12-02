@@ -507,3 +507,20 @@ body[data-launch=true] .account-corner:has(#googleLogin:not([hidden]))>summary{d
  .top .scripture-toolbar-main{justify-content:flex-start}
  .top .header-right{flex:1;justify-content:flex-end}
 }
+
+/* Align writing controls with the logo, with the title directly beneath. */
+.top .writing-toolbar{grid-area:paper-tools;min-width:0;display:grid;gap:3px;align-content:start}
+.top .writing-toolbar .record-title-field{width:100%;max-width:none}
+body:not([data-launch=true]) .top{align-items:start}
+.top .scripture-toolbar,.top .writing-toolbar{align-self:start}
+.top .writing-toolbar .reader-tools{width:100%;margin:0}
+@media(min-width:1080px){
+ .top .writing-toolbar .note-actions{flex-wrap:nowrap}
+}
+
+/* Let the logo paper disappear into the existing cream page. */
+.brand-logo,.launcher-brand{filter:url("#logo-paper-white");mix-blend-mode:multiply}
+.top .brand-line{display:inline-flex;align-items:center;gap:7px;min-width:0;max-width:100%;white-space:nowrap}
+.top .brand-line .brand{display:inline-flex;flex-direction:row;align-items:center;gap:5px;flex-shrink:0}
+.top .brand-line .brand-name{font-size:11px;line-height:1.1;padding:0;border:0}
+.top .brand-line .brand-logo{flex:none}

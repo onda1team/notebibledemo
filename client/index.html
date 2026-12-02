@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="juuiyeolmae-192.png">
 <link rel="apple-touch-icon" href="juuiyeolmae-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=reader-corner-20261202">
+<link rel="stylesheet" href="style.css?v=reader-logo-blend-20261202">
 <script defer src="scripture.js"></script>
 <script defer src="krv-full.js"></script>
 <script defer src="bible.js"></script>
@@ -36,14 +36,17 @@
 <script defer src="site-update.js"></script>
 </head>
 <body data-launch="true" data-tool="pen" data-mobile="scripture">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><filter id="logo-paper-white" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 .0625 .125 .1875 .25 .3125 .375 .4375 .5 .5625 .625 .6875 .75 .8125 .92 1 1"/><feFuncG type="table" tableValues="0 .0625 .125 .1875 .25 .3125 .375 .4375 .5 .5625 .625 .6875 .75 .8125 .92 1 1"/><feFuncB type="table" tableValues="0 .0625 .125 .1875 .25 .3125 .375 .4375 .5 .5625 .625 .6875 .75 .8125 .92 1 1"/></feComponentTransfer></filter></defs></svg>
 <header class="top">
     <div class="scripture-toolbar">
     <div class="scripture-toolbar-main">
+      <div class="brand-line">
       <button class="brand" type="button" id="refreshSite" aria-label="주의열매 여백성경 저장하고 새로고침" title="저장하고 새로고침">
         <img class="brand-logo" src="juuiyeolmae-logo.png" alt="주의열매" width="1244" height="358" decoding="async">
         <span class="brand-name">여백성경</span>
       </button>
       <button class="records-button project-open" type="button" id="openLauncher">프로젝트 열기</button>
+      </div>
       <div class="header-right"><label class="passage"><span class="visually-hidden">성경 책 선택</span><select id="bookSelect" aria-label="성경 책 선택"></select></label><label class="passage chapter-passage"><span class="visually-hidden">성경 장 선택</span><select id="chapterSelect" aria-label="성경 장 선택"></select></label><button type="button" class="records-button" id="openPassageRange" aria-haspopup="dialog">절 범위</button><button type="button" id="fontSize" aria-label="본문 글자 크기 바꾸기" title="본문 글자 크기">가A</button></div>
     </div>
     <div class="mode-bar">
@@ -51,8 +54,8 @@
       <p class="gesture-guide"><span class="point" aria-hidden="true"></span> <span>한 손가락으로 쓰기 · 두 손가락으로 이동·확대</span></p>
       <div class="view-actions"><button class="records-button" type="button" id="openRecords" aria-haspopup="dialog">내 기록</button><span id="status" role="status">자동 동기화 연결 중</span><button class="records-button" type="button" id="reconnectSync" hidden>다시 연결</button><div class="zoom-controls" role="group" aria-label="페이지 확대와 축소"><button type="button" id="zoomOut" aria-label="축소">−</button><button type="button" id="zoomReset" aria-label="기본 배율로 돌아가기" title="기본 배율로 돌아가기">100%</button><button type="button" id="zoomIn" aria-label="확대">+</button></div></div>
     </div>
-    <label class="record-title-field" for="recordTitle"><span>기록 제목</span><input id="recordTitle" type="text" maxlength="80" placeholder="선택 · 비워두면 성경 장 제목" disabled></label>
   </div>
+  <div class="writing-toolbar">
   <div class="reader-tools" id="readerTools">
     <div class="note-actions" role="group" aria-label="여백 도구">
       <div class="paper-options" role="group" aria-label="여백 작성 방식">
@@ -62,6 +65,8 @@
       </div>
       <div class="note-utilities"><button type="button" id="addTopic">＋ 새 소주제</button><button type="button" id="addQuote">＋ 말씀 추가</button><div class="note-size" role="group" aria-label="여백 크기 조절"><button type="button" id="lessLines" aria-label="여백 줄이기" title="여백 줄이기">−</button><button type="button" id="moreLines" aria-label="여백 늘리기" title="여백 늘리기">+</button></div></div>
     </div>
+  </div>
+    <label class="record-title-field" for="recordTitle"><span>기록 제목</span><input id="recordTitle" type="text" maxlength="80" placeholder="선택 · 비워두면 성경 장 제목" disabled></label>
   </div>
 </header>
 <details class="account-corner" id="accountCorner"><summary>계정</summary>
@@ -194,11 +199,11 @@
   <div class="dock" role="toolbar" aria-label="필기 도구">
     <div class="dock-group undo-group"><button type="button" id="undo" aria-label="되돌리기" title="되돌리기" disabled><span aria-hidden="true">↶</span></button><button type="button" id="redo" aria-label="다시 적용" title="다시 적용" disabled><span aria-hidden="true">↷</span></button></div>
     <div class="dock-group tools-group">
+      <button type="button" data-tool="read" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19c-2-2-4-2.7-8.4-2.6V5.6C8 5.5 10.2 6.2 12 8c1.8-1.8 4-2.5 8.4-2.4v10.8C16 16.3 14 17 12 19Zm0-11v11"/></svg><span>읽기</span></button>
       <button type="button" data-tool="pen" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 19 3.7-.8L19 7.9 16.1 5 5.8 15.3 5 19Zm9.8-12.7 2.9 2.9"/></svg><span>펜</span></button>
       <button type="button" data-tool="highlight" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 12 5.7-7.2 4.5 3.6-5.8 7.2m-4.4-3.6-3.1 4 .3 2.1 2.1-.1 3.1-3.4m-7.7 5.5h11"/></svg><span>형광펜</span></button>
       <button type="button" data-tool="erase" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 13 7.8-8 5.8 5.7-7.9 8H8.6L5 15.3a1.6 1.6 0 0 1 0-2.3Zm4.5-4.4 5.8 5.7M11 19h8"/></svg><span>지우개</span></button>
       <button type="button" data-tool="type" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.1m3 0h.1m3 0h.1m3 0h.1M7 14h.1m3 0h5"/></svg><span>키보드</span></button>
-      <button type="button" data-tool="read" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19c-2-2-4-2.7-8.4-2.6V5.6C8 5.5 10.2 6.2 12 8c1.8-1.8 4-2.5 8.4-2.4v10.8C16 16.3 14 17 12 19Zm0-11v11"/></svg><span>읽기</span></button>
     </div>
     <div class="dock-group colors pen-colors" role="group" aria-label="펜 색상">
       <button type="button" data-color="#25352e" style="--ink:#25352e" aria-label="짙은 초록" aria-pressed="true"></button><button type="button" data-color="#b25043" style="--ink:#b25043" aria-label="붉은색" aria-pressed="false"></button><button type="button" data-color="#365990" style="--ink:#365990" aria-label="파란색" aria-pressed="false"></button>
