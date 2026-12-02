@@ -955,7 +955,10 @@ function openChosenRange(e,full=false){
   const p=bible.chapter(rangeBook.value,rangeChapter.value);
   const selected=full?null:window.YeoBible.range(p,rangeStart.value,rangeEnd.value);
   if(!p||(!full&&!selected)||!syncReady)return;
-  rangePicker.close();resumeOffsets=null;enterReader();navigateChapter(p,selected);revealScriptureOnMobile();scroll.focus({preventScroll:true});requestAnimationFrame(fitVerseRange);
+  const openingProject=document.body.dataset.launch==='true';
+  rangePicker.close();resumeOffsets=null;enterReader();navigateChapter(p,selected);
+  if(openingProject)setTool('read');
+  revealScriptureOnMobile();scroll.focus({preventScroll:true});requestAnimationFrame(fitVerseRange);
 }
 $('passageRangeForm').addEventListener('submit',e=>openChosenRange(e));
 $('rangeWhole').addEventListener('click',e=>openChosenRange(e,true));
