@@ -144,3 +144,8 @@ test('body-only bulletins appear in records, while blank and corrupt occurrences
  assert.equal(result[1].snippet,'주보: 첫 문단 <본문> 둘째 문단 · 질문: 질문? · 답변: 답변');
  assert.deepEqual(R.bulletinBody([first,first,second]),[first,second]);
 });
+
+require('node:test')('new project title contains the local date, weekday and 24-hour time',()=>{
+  const actual=require('../client/records.js').projectTitleStamp(new Date(2026,11,2,9,5));
+  require('node:assert/strict').equal(actual,'2026.12.02 (수) 09:05');
+});

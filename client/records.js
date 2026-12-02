@@ -9,6 +9,10 @@
   const array=v=>Array.isArray(v)?v:[];
   const text=v=>typeof v==='string'?v.trim():'';
   const title=v=>text(typeof v==='string'?v.replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]+/g,' '):v).slice(0,80).replace(/[\uD800-\uDBFF]$/,'').trimEnd();
+  function projectTitleStamp(now=new Date()){
+    const p=n=>String(n).padStart(2,'0'),day=['일','월','화','수','목','금','토'][now.getDay()];
+    return now.getFullYear()+'.'+p(now.getMonth()+1)+'.'+p(now.getDate())+' ('+day+') '+p(now.getHours())+':'+p(now.getMinutes());
+  }
   const bulletinLimits={id:80,question:700,answer:5000,reference:100};
   const bulletinKeys=Object.keys(bulletinLimits);
   function bulletinQuestions(value){
@@ -141,5 +145,5 @@
     }catch{/* Unavailable browser storage must not hide saved notes. */}
     return [...result.values()].sort((a,b)=>(b.updatedAt??-1)-(a.updatedAt??-1)||a.id.localeCompare(b.id));
   }
-  return {title,bulletinQuestions,bulletinBody,list,rememberOpening,withOpenings,trashOpening,trashed};
+  return {title,projectTitleStamp,bulletinQuestions,bulletinBody,list,rememberOpening,withOpenings,trashOpening,trashed};
 });

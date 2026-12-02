@@ -95,7 +95,7 @@ const sync=window.YeoSync.create({storage:localStorage,request:window.fetch.bind
   if(id===passage?.id){applyingRemote=true;try{load(passage,true);}finally{applyingRemote=false;}}
   if($('recordsPicker')?.open){recordsNeedRefresh=true;afterInteraction();}
 },onLock:()=>{syncReady=false;bulletinReceipt++;recordsNeedRefresh=false;activeSyncPointers.clear();setSyncLocked(true);for(const id of ['recordsPicker','syncPicker','quotePicker','bulletinPicker'])$(id)?.close();for(const id of ['recordsList','syncConflicts'])$(id)?.replaceChildren();if($('importResult'))$('importResult').textContent='';typingBefore=null;topicBefore=null;recordTitleBefore=null;bulletinBefore=null;verseRange=null;renderVerseRange();cancel();currentTrashed=false;state=empty();undo=[];redo=[];restoreUI();buttons();syncTrashView();}});
-function setSyncLocked(locked){if(locked)$('passageRangePicker')?.close();for(const el of [scroll,$('readerTools'),document.querySelector('.dock-wrap'),select,chapterSelect,$('openRecords'),$('openPassageRange'),$('fullChapter'),recordTitleInput])if(el){if('disabled' in el)el.disabled=locked;else el.inert=locked;}document.body.dataset.syncLocked=String(locked);if($('reconnectSync'))$('reconnectSync').hidden=!locked;for(const id of ['rangeSubmit','rangeWhole','launchRecords','openLauncher','closeLauncher'])$(id).disabled=locked;$('launchReconnect').hidden=!locked;$('launcherStatus').textContent=locked?'로그인하거나 계정 연결을 확인해 주세요.':'';syncTrashView();}
+function setSyncLocked(locked){if(locked)$('passageRangePicker')?.close();for(const el of [scroll,$('readerTools'),document.querySelector('.dock'),select,chapterSelect,$('openRecords'),$('openPassageRange'),$('fullChapter'),$('addQuoteFromScripture'),recordTitleInput])if(el){if('disabled' in el)el.disabled=locked;else el.inert=locked;}document.body.dataset.syncLocked=String(locked);if($('reconnectSync'))$('reconnectSync').hidden=!locked;for(const id of ['rangeSubmit','rangeWhole','launchRecords','openLauncher','closeLauncher'])$(id).disabled=locked;$('launchReconnect').hidden=!locked;$('launcherStatus').textContent=locked?'로그인하거나 계정 연결을 확인해 주세요.':'';syncTrashView();}
 function syncTrashView(){
   $('trashedChapter').hidden=!currentTrashed;
   const locked=document.body.dataset.syncLocked==='true';
@@ -258,6 +258,7 @@ function fitVerseRange(){
 function renderVerseRange(){
   const limited=verseRange?.chapterId===passage.id;
   $('activeRef').textContent=limited?verseRange.label:passage.label;
+  $('mobileReference').textContent=$('activeRef').textContent;
   $('fullChapter').hidden=!limited;
   const rangeButton=$('openPassageRange');
   rangeButton.textContent=limited?(verseRange.start===verseRange.end?verseRange.start+'절':verseRange.start+'–'+verseRange.end+'절'):'절 범위';
@@ -813,13 +814,16 @@ $('addTopic').addEventListener('click',()=>{
   title?.closest('.inline-note-box')?.scrollIntoView({block:'start'});
   title?.focus({preventScroll:true});
 });
-$('addQuote').addEventListener('click',()=>{showNotePage();cancel();finishTyping();quoteQuery.value='';clearQuoteSearch();quoteBook.value=passage.code;populateChapters(quoteChapter,passage.code,passage.chapter);changeQuoteChapter();picker.showModal();});
+function openQuotePicker(){if(!syncReady||picker.open)return;cancel();finishTyping();quoteQuery.value='';clearQuoteSearch();quoteBook.value=passage.code;populateChapters(quoteChapter,passage.code,passage.chapter);changeQuoteChapter();picker.showModal();}
+$('addQuote').addEventListener('click',openQuotePicker);
+$('addQuoteFromScripture').addEventListener('click',openQuotePicker);
 $('quoteCancel').addEventListener('click',()=>picker.close());
 quoteBook.addEventListener('change',()=>{populateChapters(quoteChapter,quoteBook.value);changeQuoteChapter();});
 quoteChapter.addEventListener('change',changeQuoteChapter);
 quoteVerse.addEventListener('change',updateQuotePreview);
 picker.querySelector('form').addEventListener('submit',e=>{
   e.preventDefault();const q=currentQuote();if(!q||$('quoteConfirm').disabled)return;
+  showNotePage();
   const before=clone(state),k=lastBlock(),sortBefore=state.inlineOrder!==null||state.manualOrder.length?inlineIds():null;
   const card=Quotes.add(q,state.quotes,k),id=quoteKey(card);
   compactBlock(k);state.quotes.push(card);state.timeline.push({kind:'quote',id:q.id,number:q.number,at:Date.now(),...(card.instance?{instance:card.instance}:{})});
@@ -891,7 +895,20 @@ select.addEventListener('change',()=>navigateChapter(bible.chapter(select.value,
 chapterSelect.addEventListener('change',()=>navigateChapter(bible.chapter(select.value,chapterSelect.value)));
 const rangePicker=$('passageRangePicker'),rangeBook=$('rangeBook'),rangeChapter=$('rangeChapter'),rangeStart=$('rangeStart'),rangeEnd=$('rangeEnd');
 populateBooks(rangeBook);
-const rangeForm=$('passageRangeForm');
+const rangeForm=$('passageRangeForm'),projectTitle=$('projectTitle');
+let projectTitleDirty=false,projectStamp=Records.projectTitleStamp();
+projectTitle.addEventListener('input',()=>{projectTitleDirty=true;});
+function projectSaved(chapter){return chapter&&syncReady?sync.read(chapter.id):null;}
+function populateProjectTitle(){
+  if(projectTitleDirty||document.body.dataset.launch!=='true')return;
+  const saved=projectSaved(bible.chapter(rangeBook.value,rangeChapter.value));
+  projectTitle.value=Records.title(saved?.recordTitle)||projectStamp;
+}
+function applyProjectTitle(value,edited,existing){
+  if(currentTrashed||(!edited&&existing))return;
+  recordTitleInput.value=Records.title(value);
+  captureRecordTitle();finishRecordTitle();
+}
 let resumeOffsets=null;
 $('closeLauncher').hidden=!savedChapter();
 $('closeLauncher').addEventListener('click',()=>{
@@ -938,13 +955,14 @@ $('openLauncher').addEventListener('click',()=>{
   resumeOffsets=[scroll.scrollTop,scriptureReference.scrollTop,writingPaper.scrollTop];
   $('closeLauncher').hidden=false;
   $('rangeLaunchSlot').append(rangeForm);
-  setRangeFromCurrent();document.body.dataset.launch='true';rangeBook.focus();
+  setRangeFromCurrent();document.body.dataset.launch='true';
+  projectTitleDirty=false;projectStamp=Records.projectTitleStamp();populateProjectTitle();rangeBook.focus();
 });
 $('launchRecords').addEventListener('click',()=>{if(syncReady)$('openRecords').click();});
 $('launchReconnect').addEventListener('click',()=>window.CornellApp.connectSync());
-setRangeFromCurrent();
-rangeBook.addEventListener('change',()=>{populateChapters(rangeChapter,rangeBook.value);setRangeStarts();});
-rangeChapter.addEventListener('change',()=>setRangeStarts());
+setRangeFromCurrent();populateProjectTitle();
+rangeBook.addEventListener('change',()=>{populateChapters(rangeChapter,rangeBook.value);setRangeStarts();populateProjectTitle();});
+rangeChapter.addEventListener('change',()=>{setRangeStarts();populateProjectTitle();});
 rangeStart.addEventListener('change',()=>{
   setRangeEnds(Bible.endForStart(rangeStart.value,previousRangeStart,rangeEnd.value));
   previousRangeStart=rangeStart.value;
@@ -956,8 +974,9 @@ function openChosenRange(e,full=false){
   const selected=full?null:window.YeoBible.range(p,rangeStart.value,rangeEnd.value);
   if(!p||(!full&&!selected)||!syncReady)return;
   const openingProject=document.body.dataset.launch==='true';
+  const enteredTitle=projectTitle.value,edited=projectTitleDirty,existing=openingProject?projectSaved(p):null;
   rangePicker.close();resumeOffsets=null;enterReader();navigateChapter(p,selected);
-  if(openingProject)setTool('read');
+  if(openingProject){setTool('read');applyProjectTitle(enteredTitle,edited,existing);}
   revealScriptureOnMobile();scroll.focus({preventScroll:true});requestAnimationFrame(fitVerseRange);
 }
 $('passageRangeForm').addEventListener('submit',e=>openChosenRange(e));
@@ -1403,7 +1422,7 @@ window.CornellApp.connectSync=()=>{
       await sync.start();everConnected=true;syncReady=true;
       verseRange=Bible.readView(localStorage,sync.account(),passage);
       applyingRemote=true;try{load(passage);}finally{applyingRemote=false;}
-      setSyncLocked(false);restoreUpdateView();return true;
+      setSyncLocked(false);populateProjectTitle();restoreUpdateView();return true;
     }catch(error){
       reconnectOnReturn=!everConnected&&!sync.account()&&
         (error instanceof TypeError||['network_error','storage_unavailable'].includes(error?.message));

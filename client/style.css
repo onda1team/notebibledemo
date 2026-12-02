@@ -549,3 +549,31 @@ body[data-launch=true] footer.dock-wrap>.dock{display:none}
  footer.dock-wrap .dock .undo-group button{min-width:20px}
  footer.dock-wrap .dock .colors button{min-width:15px}
 }
+
+.mobile-reference-bar{display:none}
+@media(max-width:559px){
+ .top .scripture-toolbar-main{row-gap:4px}
+ .top .scripture-toolbar .mode-bar{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+ .top .mode-bar .mobile-pages{width:100%;gap:3px;padding:2px;border:1px solid #d4ded1;border-radius:9px;background:#edf2e9}
+ .top .mode-bar .mobile-pages button{flex:1;min-height:34px;font-size:13px}
+ .top .mode-bar .mobile-pages button[aria-pressed=true]{background:#fff;color:#284a39;box-shadow:0 1px 3px #23372b1c}
+ .top .mode-bar .mobile-reference-bar{display:flex;gap:5px;align-items:center;justify-content:space-between;min-height:23px;color:#315743;font-size:12px}
+ .top .mobile-reference-bar strong{min-width:0;overflow-wrap:anywhere}
+ body[data-mobile=note] #addQuoteFromScripture{display:none}
+ body[data-mobile=scripture] .top .writing-toolbar{display:none}
+ .top .scripture-toolbar .mode-bar .view-actions{width:100%;margin-left:0;justify-content:space-between;flex-wrap:nowrap;gap:4px}
+ .top .scripture-toolbar .mode-bar #status{flex-basis:auto;flex:1;max-width:none;text-align:center}
+ .top .writing-toolbar .note-actions{row-gap:3px}
+ body:is([data-tool=read],[data-tool=type],[data-tool=erase]) .dock .pen-colors{display:none}
+}
+
+.launcher-title-field{display:none}
+#recordLauncher .launcher-title-field{display:grid;gap:4px;margin-bottom:12px;font-size:13px;font-weight:730;color:#315743}
+.launcher-title-field input{width:100%;min-width:0;min-height:39px;border:1px solid #c4d6c2;border-radius:8px;padding:6px 9px;background:#fff;color:var(--ink);font:400 16px/1.2 var(--ui)}
+.launcher-title-field input:focus-visible{outline:2px solid #4c7259;outline-offset:1px}
+@media(max-width:559px){
+ .top .scripture-toolbar-main{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+ .top .scripture-toolbar-main>.brand-line{grid-area:auto;grid-column:1;justify-self:start}
+ .top .scripture-toolbar-main>.header-right{grid-area:auto;grid-column:1;justify-self:stretch;justify-content:flex-start;flex-wrap:wrap}
+ .top .scripture-toolbar-main>.brand-line .project-open{flex-shrink:0}
+}
