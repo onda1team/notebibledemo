@@ -10,7 +10,7 @@
 <link rel="icon" type="image/png" href="juuiyeolmae-192.png">
 <link rel="apple-touch-icon" href="juuiyeolmae-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=28662d0a9fb9">
+<link rel="stylesheet" href="style.css?v=reader-entry-20261202">
 <script defer src="scripture.js"></script>
 <script defer src="krv-full.js"></script>
 <script defer src="bible.js"></script>
@@ -35,7 +35,7 @@
 <script defer src="view.js"></script>
 <script defer src="site-update.js"></script>
 </head>
-<body data-tool="pen" data-mobile="scripture">
+<body data-launch="true" data-tool="pen" data-mobile="scripture">
 <header class="top">
   <div class="auth-bar" id="authBar" aria-label="계정과 로그인"><span id="authAccount">로그인 상태 확인 중</span><button type="button" class="google-login" id="googleLogin" hidden><span aria-hidden="true">G</span> Google 로그인</button><button type="button" id="googleLogout" hidden>로그아웃</button><button type="button" id="importLegacyAccount" hidden>기존 ChatGPT 기록 가져오기</button><button type="button" id="authRetry" hidden>로그인 상태 다시 확인</button><button type="button" id="authBackup" hidden>기기 백업 내려받기</button><p id="authNotice" role="status" aria-live="polite" hidden></p></div>
   <div class="scripture-toolbar">
@@ -44,7 +44,7 @@
         <img class="brand-logo" src="juuiyeolmae-logo.png" alt="주의열매" width="1244" height="358" decoding="async">
         <span class="brand-name">여백성경</span>
       </button>
-      <div class="header-right"><label class="passage"><span class="visually-hidden">성경 책 선택</span><select id="bookSelect" aria-label="성경 책 선택"></select></label><label class="passage chapter-passage"><span class="visually-hidden">성경 장 선택</span><select id="chapterSelect" aria-label="성경 장 선택"></select></label><button type="button" class="records-button" id="openPassageRange" aria-haspopup="dialog">절 범위</button><button type="button" id="fontSize" aria-label="본문 글자 크기 바꾸기" title="본문 글자 크기">가A</button></div>
+      <div class="header-right"><label class="passage"><span class="visually-hidden">성경 책 선택</span><select id="bookSelect" aria-label="성경 책 선택"></select></label><label class="passage chapter-passage"><span class="visually-hidden">성경 장 선택</span><select id="chapterSelect" aria-label="성경 장 선택"></select></label><button type="button" class="records-button" id="openPassageRange" aria-haspopup="dialog">절 범위</button><button class="records-button" type="button" id="openLauncher">새 말씀</button><button type="button" id="fontSize" aria-label="본문 글자 크기 바꾸기" title="본문 글자 크기">가A</button></div>
     </div>
     <div class="mode-bar">
       <div class="mobile-pages" aria-label="페이지 보기"><button type="button" data-page="scripture" aria-pressed="true">말씀</button><button type="button" data-page="note" aria-pressed="false">나의 여백</button></div>
@@ -64,6 +64,26 @@
     </div>
   </div>
 </header>
+<section id="recordLauncher" aria-labelledby="launcherTitle">
+  <img class="launcher-brand" src="juuiyeolmae-logo.png" alt="주의열매" width="1244" height="358">
+  <h1 id="launcherTitle">오늘의 말씀 열기</h1>
+  <p>책, 장, 시작 절과 끝 절을 선택하세요.</p>
+  <div id="rangeLaunchSlot">
+  <form id="passageRangeForm">
+    <div class="passage-range-fields">
+      <label>성경 책<select id="rangeBook"></select></label>
+      <label>장<select id="rangeChapter"></select></label>
+      <label>시작 절<select id="rangeStart"></select></label>
+      <label>끝 절<select id="rangeEnd"></select></label>
+    </div>
+    <div class="passage-range-commands">
+      <button type="button" class="records-button" id="rangeWhole">장 전체 열기</button>
+      <button type="submit" class="records-button" id="rangeSubmit">선택한 절만 열기</button>
+    </div>
+  </form>
+  </div>
+  <div class="launcher-actions"><button class="records-button" type="button" id="launchRecords" disabled>내 기록 열기</button><button class="records-button" type="button" id="launchReconnect" hidden>다시 연결</button><span id="launcherStatus" role="status">기록 연결을 확인하는 중…</span></div>
+</section>
 <main id="readerScroll" class="reader-scroll" aria-label="말씀과 나의 여백" tabindex="0">
   <p id="trashedChapter" class="trashed-chapter" role="status" hidden>이 장의 기록은 휴지통에 있어요. 내 기록 → 휴지통에서 복원하면 다시 편집할 수 있어요.</p>
   <div id="readerWorld" class="reader-world"><div id="readerSheet" class="reader-sheet">
@@ -89,18 +109,7 @@
 <dialog class="records-picker" id="passageRangePicker" aria-labelledby="passageRangeTitle">
   <div class="records-top"><h2 id="passageRangeTitle">말씀 범위 열기</h2><button type="button" id="cancelPassageRange">닫기</button></div>
   <p class="records-hint">한 절만 보려면 시작 절을 고르세요. 여러 절을 보려면 끝 절도 고르세요.</p>
-  <form id="passageRangeForm">
-    <div class="passage-range-fields">
-      <label>성경 책<select id="rangeBook" autofocus></select></label>
-      <label>장<select id="rangeChapter"></select></label>
-      <label>시작 절<select id="rangeStart"></select></label>
-      <label>끝 절<select id="rangeEnd"></select></label>
-    </div>
-    <div class="passage-range-commands">
-      <button type="button" class="records-button" id="rangeWhole">장 전체 열기</button>
-      <button type="submit" class="records-button" id="rangeSubmit">선택한 절만 열기</button>
-    </div>
-  </form>
+  <div id="rangeDialogSlot"></div>
 </dialog>
 <dialog class="records-picker bulletin-picker" id="bulletinPicker" aria-labelledby="bulletinPickerTitle">
   <div class="records-top"><h2 id="bulletinPickerTitle">주보 전체 추가</h2><button type="button" id="closeBulletin">닫기</button></div>

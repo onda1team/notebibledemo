@@ -95,7 +95,7 @@ const sync=window.YeoSync.create({storage:localStorage,request:window.fetch.bind
   if(id===passage?.id){applyingRemote=true;try{load(passage,true);}finally{applyingRemote=false;}}
   if($('recordsPicker')?.open){recordsNeedRefresh=true;afterInteraction();}
 },onLock:()=>{syncReady=false;bulletinReceipt++;recordsNeedRefresh=false;activeSyncPointers.clear();setSyncLocked(true);for(const id of ['recordsPicker','syncPicker','quotePicker','bulletinPicker'])$(id)?.close();for(const id of ['recordsList','syncConflicts'])$(id)?.replaceChildren();if($('importResult'))$('importResult').textContent='';typingBefore=null;topicBefore=null;recordTitleBefore=null;bulletinBefore=null;verseRange=null;renderVerseRange();cancel();currentTrashed=false;state=empty();undo=[];redo=[];restoreUI();buttons();syncTrashView();}});
-function setSyncLocked(locked){if(locked)$('passageRangePicker')?.close();for(const el of [scroll,$('readerTools'),document.querySelector('.dock-wrap'),select,chapterSelect,$('openRecords'),$('openPassageRange'),$('fullChapter'),recordTitleInput])if(el){if('disabled' in el)el.disabled=locked;else el.inert=locked;}document.body.dataset.syncLocked=String(locked);if($('reconnectSync'))$('reconnectSync').hidden=!locked;syncTrashView();}
+function setSyncLocked(locked){if(locked)$('passageRangePicker')?.close();for(const el of [scroll,$('readerTools'),document.querySelector('.dock-wrap'),select,chapterSelect,$('openRecords'),$('openPassageRange'),$('fullChapter'),recordTitleInput])if(el){if('disabled' in el)el.disabled=locked;else el.inert=locked;}document.body.dataset.syncLocked=String(locked);if($('reconnectSync'))$('reconnectSync').hidden=!locked;for(const id of ['rangeSubmit','rangeWhole','launchRecords','openLauncher'])$(id).disabled=locked;$('launchReconnect').hidden=!locked;$('launcherStatus').textContent=locked?'로그인하거나 계정 연결을 확인해 주세요.':'';syncTrashView();}
 function syncTrashView(){
   $('trashedChapter').hidden=!currentTrashed;
   const locked=document.body.dataset.syncLocked==='true';
@@ -891,6 +891,17 @@ select.addEventListener('change',()=>navigateChapter(bible.chapter(select.value,
 chapterSelect.addEventListener('change',()=>navigateChapter(bible.chapter(select.value,chapterSelect.value)));
 const rangePicker=$('passageRangePicker'),rangeBook=$('rangeBook'),rangeChapter=$('rangeChapter'),rangeStart=$('rangeStart'),rangeEnd=$('rangeEnd');
 populateBooks(rangeBook);
+const rangeForm=$('passageRangeForm');
+function enterReader(){
+  if(document.body.dataset.launch!=='true')return;
+  document.body.dataset.launch='false';
+  $('rangeDialogSlot').append(rangeForm);
+  requestAnimationFrame(()=>{geometry=[];fitVerseRange();paint();});
+}
+function setRangeFromCurrent(){
+  rangeBook.value=passage.code;populateChapters(rangeChapter,passage.code,passage.chapter);
+  setRangeStarts(verseRange?.start,verseRange?.end);
+}
 let previousRangeStart;
 function rangeVerses(){return bible.chapter(rangeBook.value,rangeChapter.value)?.verses??[];}
 function setRangeEnds(want){
@@ -908,9 +919,17 @@ function revealScriptureOnMobile(){
   if(tab?.getClientRects().length){if(document.body.dataset.mobile!=='scripture')tab.click();scroll.scrollTop=0;}
 }
 $('openPassageRange').addEventListener('click',()=>{
-  rangeBook.value=passage.code;populateChapters(rangeChapter,passage.code,passage.chapter);
-  setRangeStarts(verseRange?.start,verseRange?.end);rangePicker.showModal();
+  $('rangeDialogSlot').append(rangeForm);setRangeFromCurrent();rangePicker.showModal();rangeBook.focus();
 });
+$('openLauncher').addEventListener('click',()=>{
+  if(!syncReady)return;
+  cancel();finishTyping();persist();
+  $('rangeLaunchSlot').append(rangeForm);
+  setRangeFromCurrent();document.body.dataset.launch='true';rangeBook.focus();
+});
+$('launchRecords').addEventListener('click',()=>{if(syncReady)$('openRecords').click();});
+$('launchReconnect').addEventListener('click',()=>window.CornellApp.connectSync());
+setRangeFromCurrent();
 rangeBook.addEventListener('change',()=>{populateChapters(rangeChapter,rangeBook.value);setRangeStarts();});
 rangeChapter.addEventListener('change',()=>setRangeStarts());
 rangeStart.addEventListener('change',()=>{
@@ -923,7 +942,7 @@ function openChosenRange(e,full=false){
   const p=bible.chapter(rangeBook.value,rangeChapter.value);
   const selected=full?null:window.YeoBible.range(p,rangeStart.value,rangeEnd.value);
   if(!p||(!full&&!selected)||!syncReady)return;
-  rangePicker.close();navigateChapter(p,selected);revealScriptureOnMobile();requestAnimationFrame(fitVerseRange);
+  rangePicker.close();enterReader();navigateChapter(p,selected);revealScriptureOnMobile();scroll.focus({preventScroll:true});requestAnimationFrame(fitVerseRange);
 }
 $('passageRangeForm').addEventListener('submit',e=>openChosenRange(e));
 $('rangeWhole').addEventListener('click',e=>openChosenRange(e,true));
@@ -1226,7 +1245,7 @@ function exportRecord(item){
 function openRecordBulletin(item){
   const chapter=bible.byId(item.id),account=sync.account();
   if(!chapter||!syncReady||!account)return;
-  recordsPicker.close();navigateChapter(chapter);
+  recordsPicker.close();enterReader();navigateChapter(chapter);
   focusCurrentBulletin();
 }
 function focusCurrentBulletin(){
@@ -1262,7 +1281,7 @@ function showRecords(){
     button.append(title,meta);
     if(item.snippet){const summary=document.createElement('span');summary.className='record-snippet';summary.textContent=item.snippet;button.append(summary);}
     button.addEventListener('click',()=>{
-      recordsPicker.close();navigateChapter(bible.byId(item.id));if(item.hasNotes)showNotePage();
+      recordsPicker.close();enterReader();navigateChapter(bible.byId(item.id));if(item.hasNotes)showNotePage();
       else { const b=document.querySelector('button[data-page="scripture"]');if(b?.getClientRects().length&&document.body.dataset.mobile==='note')b.click(); }
       noteScroll().scrollTop=0;scroll.focus({preventScroll:true});
     });
@@ -1339,6 +1358,7 @@ function restoreUpdateView(){
   const v=receipt?.view;
   if(!v||v.account!==sync.account())return;
   const restored=bible.byId(v.chapter);if(!restored)return;
+  enterReader();
   if(restored.id!==passage?.id)load(restored);
   const range=window.YeoBible.range(passage,v.start,v.end);
   verseRange=range&&!range.full?range:null;
